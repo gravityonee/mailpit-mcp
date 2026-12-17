@@ -13,17 +13,16 @@ A lightweight Go [Model Context Protocol (MCP)](https://modelcontextprotocol.io)
 
 ### Option 1: Docker & Docker Compose (Recommended)
 
-Run Mailpit and `mailpit-mcp` together:
+Run `mailpit-mcp` via Compose against your existing Mailpit instance (`stdio` mode):
 
 ```bash
-docker compose up -d mailpit
-docker compose run --rm -i mailpit-mcp
+MAILPIT_URL=http://host.docker.internal:8025 docker compose run --rm -i mailpit-mcp
 ```
 
 Or run `mailpit-mcp` over Streamable HTTP with secret-key protection:
 
 ```bash
-MCP_LISTEN_ADDR=:8080 MCP_SECRET_KEY=replace-with-strong-secret docker compose up -d
+MAILPIT_URL=http://host.docker.internal:8025 MCP_LISTEN_ADDR=:8080 MCP_SECRET_KEY=replace-with-strong-secret docker compose up -d
 ```
 
 Build and run the standalone container image:
