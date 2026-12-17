@@ -1,0 +1,31 @@
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+    environment:
+      MP_MAX_MESSAGES: ${MP_MAX_MESSAGES:-500}
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+  mailpit-mcp:
+    build: .
+    image: mailpit-mcp:latest
+    depends_on:
+      - mailpit
+    stdin_open: true
+    tty: false
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MAILPIT_URL: ${MAILPIT_URL:-http://mailpit:8025}
+      MAILPIT_USERNAME: ${MAILPIT_USERNAME:-}
+      MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:-}
+      MAILPIT_SEND_USERNAME: ${MAILPIT_SEND_USERNAME:-}
+      MAILPIT_SEND_PASSWORD: ${MAILPIT_SEND_PASSWORD:-}
+      MAILPIT_TIMEOUT: ${MAILPIT_TIMEOUT:-30s}

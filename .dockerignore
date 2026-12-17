@@ -1,0 +1,8 @@
+.git
+.agents
+graphify-out
+*.md
+*_test.go
+compose.yaml
+Dockerfile
+.dockerignore
