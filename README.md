@@ -14,6 +14,8 @@ Configure via environment variables or CLI flags:
 | `--send-username` | `MAILPIT_SEND_USERNAME` | — | Dedicated Basic Auth username for `/api/v1/send` |
 | `--send-password` | `MAILPIT_SEND_PASSWORD` | — | Dedicated Basic Auth password for `/api/v1/send` |
 | `--timeout` | `MAILPIT_TIMEOUT` | `30s` | HTTP request timeout |
+| `--listen` | `MCP_LISTEN_ADDR` | — | Optional HTTP listen address (e.g. `:8080`) for Streamable HTTP MCP; empty uses `stdio` |
+| `--secret-key` | `MCP_SECRET_KEY` | — | Required when `--listen` / `MCP_LISTEN_ADDR` is set; clients must send `Authorization: Bearer <key>` or `X-API-Key: <key>` |
 
 ## Build & Run
 

@@ -225,3 +225,48 @@ func TestAllToolsEndToEnd(t *testing.T) {
 		t.Fatal("expected validation error for blank query")
 	}
 }
+
+func TestSecretKeyMiddleware(t *testing.T) {
+	if err := validateTransportSecurity(":8080", ""); err == nil {
+		t.Fatal("expected error when listen addr is set without secret key")
+	}
+	if err := validateTransportSecurity(":8080", "super-secret"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := validateTransportSecurity("", ""); err != nil {
+		t.Fatalf("unexpected error for stdio mode: %v", err)
+	}
+
+	h := requireSecretKey("my-secret-key", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	}))
+
+	cases := []struct {
+		name   string
+		header string
+		value  string
+		want   int
+	}{
+		{"missing auth", "", "", http.StatusUnauthorized},
+		{"wrong bearer", "Authorization", "Bearer wrong", http.StatusUnauthorized},
+		{"wrong api key", "X-API-Key", "wrong", http.StatusUnauthorized},
+		{"valid bearer", "Authorization", "Bearer my-secret-key", http.StatusOK},
+		{"valid bearer lowercase", "Authorization", "bearer my-secret-key", http.StatusOK},
+		{"valid api key", "X-API-Key", "my-secret-key", http.StatusOK},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/", nil)
+			if tc.header != "" {
+				req.Header.Set(tc.header, tc.value)
+			}
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d", rec.Code, tc.want)
+			}
+		})
+	}
+}
